@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Login — VoteSecure</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- BUG FIX: Font Awesome 7.0.1 does not publicly exist — using 6.5 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Distinctive fonts: Fraunces (editorial serif) + Figtree (clean humanist) -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,900;1,9..144,400&family=Figtree:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --ink: #080c18;
+            --surface: #0f1628;
+            --card: #141d35;
+            --border: rgba(255, 255, 255, 0.07);
+            --gold: #f0b429;
+            --gold-glow: rgba(240, 180, 41, 0.18);
+            --muted: #64748b;
+            --text: #cbd5e1;
+            --white: #f1f5f9;
+            --danger: #f43f5e;
+            --radius: 16px;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            height: 100%;
+        }
+
+        body {
+            font-family: 'Figtree', sans-serif;
+            background: var(--ink);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ── ANIMATED GRID BACKGROUND ── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-image:
+                linear-gradient(rgba(240, 180, 41, 0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(240, 180, 41, 0.04) 1px, transparent 1px);
+            background-size: 52px 52px;
+            mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, black 40%, transparent 100%);
+        }
+
+        /* Ambient glow blobs */
+        .blob {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(90px);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .blob-1 {
+            width: 420px;
+            height: 420px;
+            background: rgba(240, 180, 41, 0.07);
+            top: -100px;
+            right: -100px;
+            animation: float1 9s ease-in-out infinite;
+        }
+
+        .blob-2 {
+            width: 320px;
+            height: 320px;
+            background: rgba(59, 130, 246, 0.06);
+            bottom: -80px;
+            left: -80px;
+            animation: float2 11s ease-in-out infinite;
+        }
+
+        @keyframes float1 {
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            50% {
+                transform: translate(-30px, 30px);
+            }
+        }
+
+        @keyframes float2 {
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            50% {
+                transform: translate(20px, -20px);
+            }
+        }
+
+        /* ── NAVBAR ── */
+        .site-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            background: rgba(8, 12, 24, 0.8);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            text-decoration: none;
+        }
+
+        .nav-brand img {
+            height: 36px;
+            width: 36px;
+            object-fit: cover;
+            border-radius: 9px;
+            border: 2px solid var(--gold);
+        }
+
+        .brand-name {
+            font-family: 'Fraunces', serif;
+            font-size: 1.2rem;
+            font-weight: 900;
+            color: var(--white);
+            letter-spacing: -0.3px;
+        }
+
+        .brand-name span {
+            color: var(--gold);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            color: var(--muted);
+            text-decoration: none;
+            border-radius: 7px;
+            border: 1px solid transparent;
+            transition: all 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--white);
+            background: rgba(255, 255, 255, 0.06);
+            border-color: var(--border);
+        }
+
+        .nav-links a.active {
+            color: var(--gold);
+            background: var(--gold-glow);
+            border-color: rgba(240, 180, 41, 0.2);
+        }
+
+        /* BUG FIX: offcanvas target #mobileMenu now exists below */
+        .nav-toggle {
+            display: none;
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--text);
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        /* ── OFFCANVAS MOBILE MENU ── */
+        #mobileMenu.offcanvas {
+            background: var(--surface) !important;
+            border-right: 1px solid var(--border) !important;
+        }
+
+        #mobileMenu .offcanvas-header {
+            border-bottom: 1px solid var(--border);
+        }
+
+        #mobileMenu .offcanvas-title {
+            font-family: 'Fraunces', serif;
+            font-weight: 900;
+            color: var(--gold);
+        }
+
+        .mobile-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            margin-bottom: 3px;
+            transition: all 0.2s;
+        }
+
+        .mobile-link:hover {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--gold);
+        }
+
+        /* ── SPLIT LAYOUT ── */
+        .page-wrap {
+            position: relative;
+            z-index: 1;
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            padding-top: 64px;
+        }
+
+        /* LEFT PANEL — decorative */
+        .left-panel {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 80px 60px;
+            overflow: hidden;
+        }
+
+        .left-panel::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(240, 180, 41, 0.06), rgba(59, 130, 246, 0.04));
+        }
+
+        .shield-icon {
+            width: 64px;
+            height: 64px;
+            background: var(--gold-glow);
+            border: 1px solid rgba(240, 180, 41, 0.3);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.6rem;
+            color: var(--gold);
+            margin-bottom: 28px;
+            animation: iconPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes iconPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 0 0 var(--gold-glow);
+            }
+
+            50% {
+                box-shadow: 0 0 0 14px transparent;
+            }
+        }
+
+        .left-label {
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .left-label::after {
+            content: '';
+            flex: 1;
+            max-width: 36px;
+            height: 1px;
+            background: var(--gold);
+            opacity: 0.5;
+        }
+
+        .left-title {
+            font-family: 'Fraunces', serif;
+            font-size: clamp(2.2rem, 3.5vw, 3rem);
+            font-weight: 900;
+            color: var(--white);
+            line-height: 1.15;
+            margin-bottom: 20px;
+        }
+
+        .left-title em {
+            font-style: italic;
+            color: var(--gold);
+        }
+
+        .left-desc {
+            font-size: 0.95rem;
+            color: var(--muted);
+            line-height: 1.7;
+            max-width: 380px;
+            margin-bottom: 40px;
+        }
+
+        /* Feature chips */
+        .feature-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.85rem;
+            color: var(--text);
+        }
+
+        .feature-item i {
+            width: 30px;
+            height: 30px;
+            background: var(--gold-glow);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gold);
+            font-size: 0.75rem;
+            flex-shrink: 0;
+        }
+
+        /* Vertical divider */
+        .divider-line {
+            width: 1px;
+            background: var(--border);
+            margin: 80px 0;
+        }
+
+        /* RIGHT PANEL — login form */
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 80px 60px;
+        }
+
+        .login-box {
+            width: 100%;
+            max-width: 420px;
+            animation: boxIn 0.6s ease both;
+        }
+
+        @keyframes boxIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .login-header {
+            margin-bottom: 36px;
+            text-align: center;
+        }
+
+        .login-header h2 {
+            font-family: 'Fraunces', serif;
+            font-size: 1.9rem;
+            font-weight: 900;
+            color: var(--white);
+            margin-bottom: 6px;
+        }
+
+        .login-header p {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        /* Form card */
+        .form-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 36px 32px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .form-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--gold), transparent 60%);
+        }
+
+        .field-group {
+            margin-bottom: 22px;
+        }
+
+        .field-label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--text);
+            margin-bottom: 9px;
+        }
+
+        .field-label i {
+            color: var(--gold);
+            font-size: 0.7rem;
+        }
+
+        .field-wrap {
+            position: relative;
+        }
+
+        .field-wrap input {
+            width: 100%;
+            padding: 13px 16px 13px 44px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--white);
+            font-family: 'Figtree', sans-serif;
+            font-size: 0.93rem;
+            transition: all 0.2s;
+        }
+
+        .field-wrap input:focus {
+            outline: none;
+            border-color: var(--gold);
+            background: rgba(240, 180, 41, 0.04);
+            box-shadow: 0 0 0 3px var(--gold-glow);
+        }
+
+        .field-wrap input::placeholder {
+            color: #334155;
+        }
+
+        .field-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            font-size: 0.85rem;
+            pointer-events: none;
+            transition: color 0.2s;
+        }
+
+        .field-wrap:focus-within .field-icon {
+            color: var(--gold);
+        }
+
+        /* Password toggle */
+        .pwd-toggle {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: color 0.2s;
+            padding: 2px;
+        }
+
+        .pwd-toggle:hover {
+            color: var(--gold);
+        }
+
+        /* Submit button */
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: var(--gold);
+            border: none;
+            color: var(--ink);
+            font-family: 'Fraunces', serif;
+            font-size: 1rem;
+            font-weight: 900;
+            letter-spacing: 0.3px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            transition: all 0.22s;
+            margin-top: 8px;
+        }
+
+        /* BUG FIX: .bannerForm button { width:100%; background: gradient } was overriding ALL
+           buttons including Bootstrap's btn-primary. Now the login button uses its own class. */
+        .btn-login:hover {
+            background: #fbbf24;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 32px rgba(240, 180, 41, 0.35);
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+        }
+
+        /* Flash message area */
+        .flash-error {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            background: rgba(244, 63, 94, 0.1);
+            border: 1px solid rgba(244, 63, 94, 0.25);
+            border-radius: 8px;
+            padding: 10px 14px;
+            font-size: 0.83rem;
+            color: #fda4af;
+            margin-bottom: 20px;
+        }
+
+        /* Field hint */
+        .field-hint {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            margin-top: 6px;
+            min-height: 16px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .field-hint.hint-email {
+            color: #38bdf8;
+        }
+
+        .field-hint.hint-user {
+            color: var(--gold);
+        }
+
+        /* Security badge */
+        .security-badge {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            font-size: 0.72rem;
+            color: var(--muted);
+            margin-top: 20px;
+        }
+
+        .security-badge i {
+            color: var(--gold);
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 900px) {
+            .page-wrap {
+                grid-template-columns: 1fr;
+            }
+
+            .left-panel {
+                display: none;
+            }
+
+            .divider-line {
+                display: none;
+            }
+
+            .right-panel {
+                padding: 50px 24px;
+            }
+
+            .site-nav {
+                padding: 0 16px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .nav-toggle {
+                display: inline-flex;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Ambient blobs -->
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <!-- ── NAVBAR ── -->
+    <nav class="site-nav">
+        <a href="{{ url_for('home') }}" class="nav-brand">
+            <img src="{{ url_for('static', filename='images/voting_logo.jpg') }}" alt="VoteSecure">
+            <span class="brand-name">Vote<span>Secure</span></span>
+        </a>
+
+        <ul class="nav-links">
+            <li><a href="{{ url_for('home') }}"><i class="fa-solid fa-house fa-xs"></i> Home</a></li>
+            <li><a href="{{ url_for('admin_dashboard') }}" class="active"><i
+                        class="fa-solid fa-shield-halved fa-xs"></i> Admin</a></li>
+        </ul>
+
+        <!-- BUG FIX: toggler now points to #mobileMenu which exists below -->
+        <button class="nav-toggle" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu"
+            aria-label="Menu">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+    </nav>
+
+    <!-- BUG FIX: #mobileMenu offcanvas element now exists (was completely missing before) -->
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileMenu">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title"><i class="fa-solid fa-shield-halved me-2"></i>VoteSecure</h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body">
+            <a href="{{ url_for('home') }}" class="mobile-link"><i class="fa-solid fa-house"></i> Home</a>
+            <a href="{{ url_for('admin_dashboard') }}" class="mobile-link"><i class="fa-solid fa-shield-halved"></i>
+                Admin Dashboard</a>
+        </div>
+    </div>
+
+    <!-- ── SPLIT PAGE LAYOUT ── -->
+    <div class="page-wrap">
+
+        <!-- LEFT: Branding panel -->
+        <div class="left-panel">
+            <div class="shield-icon"><i class="fa-solid fa-shield-halved"></i></div>
+            <div class="left-label">Secure Access</div>
+            <h1 class="left-title">Admin Control<br><em>Centre</em></h1>
+            <p class="left-desc">Manage elections, candidates, and results from a unified, secure dashboard. Access is
+                strictly restricted to authorized personnel.</p>
+            <div class="feature-list">
+                <div class="feature-item">
+                    <i class="fa-solid fa-lock"></i>
+                    End-to-end encrypted sessions
+                </div>
+                <div class="feature-item">
+                    <i class="fa-solid fa-eye-slash"></i>
+                    Activity logging & audit trail
+                </div>
+                <div class="feature-item">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    Auto session timeout after inactivity
+                </div>
+            </div>
+        </div>
+
+        <div class="divider-line"></div>
+
+        <!-- RIGHT: Login form -->
+        <div class="right-panel">
+            <div class="login-box">
+                <div class="login-header">
+                    <h2>Admin Sign In</h2>
+                    <p>Restricted area — authorized personnel only</p>
+                </div>
+
+                <div class="form-card">
+                    <!-- Flash error message (shown by Flask if login fails) -->
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="flash-error">
+                        <i class="fa-solid fa-circle-exclamation"></i>
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+                    {% endwith %}
+
+                    <!--
+                    BUG FIX 1: action="/submit" was hardcoded — use url_for for Flask consistency
+                    BUG FIX 2: Added CSRF token (Flask-WTF rejects POST without it)
+                    BUG FIX 3: input name was "Adminname" — conventionally should be lowercase "username"
+                               (Flask login managers typically expect "username" or "email")
+                -->
+                    <form method="POST" action="{{ url_for('submit') }}" novalidate>
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <div class="field-group">
+                            <label class="field-label" for="login_id">
+                                <i class="fa-solid fa-circle-user"></i> Username or Email ID
+                            </label>
+                            <div class="field-wrap">
+                                <i class="fa-solid fa-circle-user field-icon" id="loginIcon"></i>
+                                <input type="text" id="login_id" name="login_id" required autocomplete="username"
+                                    placeholder="Username or email@domain.com" oninput="detectLoginType(this)">
+                            </div>
+                            <div class="field-hint" id="loginHint"></div>
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="password">
+                                <i class="fa-solid fa-lock"></i> Password
+                            </label>
+                            <div class="field-wrap">
+                                <i class="fa-solid fa-lock field-icon"></i>
+                                <input type="password" id="password" name="password" required
+                                    autocomplete="current-password" placeholder="Enter your password">
+                                <button type="button" class="pwd-toggle" id="pwdToggle" aria-label="Show/hide password">
+                                    <i class="fa-solid fa-eye" id="pwdIcon"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-login">
+                            <i class="fa-solid fa-right-to-bracket"></i>
+                            Access Dashboard
+                        </button>
+                    </form>
+                </div>
+
+                <div class="security-badge">
+                    <i class="fa-solid fa-shield-check"></i>
+                    256-bit SSL encrypted &nbsp;·&nbsp; Session monitored
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- BUG FIX: Bootstrap JS bundle (includes Popper) loaded before tooltip/popover init -->
+    <!-- BUG FIX: Removed duplicate @popperjs/core CDN — bundle already includes it -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Detect whether user is typing a username or email
+        function detectLoginType(input) {
+            const val = input.value.trim();
+            const hint = document.getElementById('loginHint');
+            const icon = document.getElementById('loginIcon');
+            const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]*$/.test(val) || val.includes('@');
+
+            if (!val) {
+                hint.textContent = '';
+                hint.className = 'field-hint';
+                icon.className = 'fa-solid fa-circle-user field-icon';
+                return;
+            }
+
+            if (isEmail) {
+                hint.innerHTML = '<i class="fa-solid fa-envelope"></i> Detected: Email address';
+                hint.className = 'field-hint hint-email';
+                icon.className = 'fa-solid fa-envelope field-icon';
+            } else {
+                hint.innerHTML = '<i class="fa-solid fa-user"></i> Detected: Username';
+                hint.className = 'field-hint hint-user';
+                icon.className = 'fa-solid fa-user field-icon';
+            }
+        }
+
+        // Password show/hide toggle
+        const pwdInput = document.getElementById('password');
+        const pwdToggle = document.getElementById('pwdToggle');
+        const pwdIcon = document.getElementById('pwdIcon');
+
+        pwdToggle.addEventListener('click', () => {
+            const isHidden = pwdInput.type === 'password';
+            pwdInput.type = isHidden ? 'text' : 'password';
+            pwdIcon.className = isHidden ? 'fa-solid fa-eye-slash' : 'fa-solid fa-eye';
+        });
+
+        // Bootstrap tooltip & popover init
+        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
+        document.querySelectorAll('[data-bs-toggle="popover"]').forEach(el => new bootstrap.Popover(el));
+    </script>
+</body>
+
+</html>

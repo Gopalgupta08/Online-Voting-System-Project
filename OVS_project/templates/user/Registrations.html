@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <title>Voter Registration</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1a3a5c;
+            --accent: #2699FB;
+            --accent2: #0ACEFE;
+            --bg: #f0f4f9;
+            --card-bg: #ffffff;
+            --label: #374151;
+            --muted: #6b7280;
+        }
+
+        body {
+            background: var(--bg);
+            font-family: 'DM Sans', sans-serif;
+            min-height: 100vh;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, var(--primary), #2a5298);
+            color: white;
+            padding: 18px 0 14px;
+            text-align: center;
+            letter-spacing: 2px;
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            box-shadow: 0 4px 18px rgba(26, 58, 92, 0.18);
+        }
+
+        .page-header span {
+            font-size: 0.75rem;
+            display: block;
+            letter-spacing: 4px;
+            color: rgba(255, 255, 255, 0.7);
+            font-family: 'DM Sans', sans-serif;
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 8px 40px rgba(26, 58, 92, 0.10);
+            padding: 36px 40px !important;
+        }
+
+        .section-divider {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 24px 0 16px;
+        }
+
+        .section-divider .label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: var(--primary);
+            white-space: nowrap;
+        }
+
+        .section-divider .line {
+            flex: 1;
+            height: 1.5px;
+            background: linear-gradient(to right, #cbd5e1, transparent);
+        }
+
+        .form-label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--label);
+            margin-bottom: 5px;
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 8px;
+            border: 1.5px solid #d1d5db;
+            font-size: 0.92rem;
+            padding: 9px 13px;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            color: #1f2937;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(38, 153, 251, 0.13);
+        }
+
+        textarea.form-control {
+            resize: none;
+        }
+
+        .btn-register {
+            width: 100%;
+            padding: 12px;
+            background: linear-gradient(to right, var(--accent2), var(--accent));
+            border: none;
+            border-radius: 9px;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            letter-spacing: 0.5px;
+            margin-top: 8px;
+            transition: opacity 0.2s, transform 0.15s;
+        }
+
+        .btn-register:hover {
+            opacity: 0.92;
+            transform: translateY(-1px);
+        }
+
+        .alert {
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .required-star {
+            color: #e74c3c;
+            margin-left: 2px;
+        }
+
+        .password-wrapper {
+            position: relative;
+        }
+
+        .password-wrapper .toggle-pw {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            cursor: pointer;
+            color: var(--muted);
+            font-size: 0.82rem;
+            user-select: none;
+        }
+
+        .password-wrapper input {
+            padding-right: 60px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="page-header">
+        Voter Registration Portal
+        <span>Government of India &nbsp;|&nbsp; Election Commission</span>
+    </div>
+
+    <div class="container mt-5 mb-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <div class="card p-4 shadow">
+
+                    <!-- Flash messages (Jinja2) -->
+                    {% with messages = get_flashed_messages(with_categories=true) -%}
+                    {% if messages %}
+                    {% for cat, msg in messages %}
+                    <div class="alert alert-{{cat}} alert-dismissible fade show" role="alert">
+                        {{ msg }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+                    {% endwith %}
+
+                    <!-- FORM — action points to your Flask route -->
+                    <form method="POST" action="/user/register">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <!-- ── Personal Details ── -->
+                        <div class="section-divider">
+                            <span class="label">Personal Details</span>
+                            <span class="line"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Full Name <span class="required-star">*</span></label>
+                                <input type="text" name="full_name" class="form-control" placeholder="Enter full name"
+                                    required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Father's Name <span class="required-star">*</span></label>
+                                <input type="text" name="father_name" class="form-control"
+                                    placeholder="Enter father's name" required>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Email <span class="required-star">*</span></label>
+                                <input type="email" name="email" class="form-control" placeholder="example@email.com"
+                                    required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Phone Number <span class="required-star">*</span></label>
+                                <input type="tel" name="mobile" class="form-control" placeholder="10-digit mobile number"
+                                    maxlength="10" pattern="[0-9]{10}" required>
+                            </div>
+                        </div>
+
+                        <!-- ── ID Information ── -->
+                        <div class="section-divider">
+                            <span class="label">ID Information</span>
+                            <span class="line"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">ID Type <span class="required-star">*</span></label>
+                                <select name="id_type" class="form-select" required>
+                                    <option value="" disabled selected>-- Select ID Type --</option>
+                                    <option value="AADHAR">Aadhar</option>
+                                    <option value="PAN">PAN</option>
+                                    <option value="VOTERID">Voter ID</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">ID Number <span class="required-star">*</span></label>
+                                <input type="text" name="id_number" class="form-control"
+                                    placeholder="PAN / Aadhar / Voter ID number" required>
+                            </div>
+                        </div>
+
+                        <!-- ── Address Details ── -->
+                        <div class="section-divider">
+                            <span class="label">Address Details</span>
+                            <span class="line"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Permanent Address</label>
+                            <textarea name="permanent_address" class="form-control" rows="2"
+                                placeholder="House No., Street, Locality..."></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Current Address</label>
+                            <textarea name="current_address" class="form-control" rows="2"
+                                placeholder="If different from permanent address..."></textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">State</label>
+                                <input type="text" name="state" class="form-control" placeholder="State">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">City</label>
+                                <input type="text" name="city" class="form-control" placeholder="City">
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Zipcode</label>
+                                <input type="text" name="zipcode" class="form-control" placeholder="6-digit pincode"
+                                    maxlength="6">
+                            </div>
+                        </div>
+
+                        <!-- ── Account Security ── -->
+                        <div class="section-divider">
+                            <span class="label">Account Security</span>
+                            <span class="line"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Password <span class="required-star">*</span></label>
+                                <div class="password-wrapper">
+                                    <input type="password" id="password" name="password" class="form-control"
+                                        placeholder="Min. 6 characters" minlength="6" required>
+                                    <span class="toggle-pw" onclick="togglePw('password', this)">Show</span>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Confirm Password <span class="required-star">*</span></label>
+                                <div class="password-wrapper">
+                                    <input type="password" id="confirm_password" name="confirm_password"
+                                        class="form-control" placeholder="Re-enter password" minlength="6" required>
+                                    <span class="toggle-pw" onclick="togglePw('confirm_password', this)">Show</span>
+                                </div>
+                                <small id="pw_match_msg" class="fw-bold"></small>
+                            </div>
+                        </div>
+
+                        <!-- SUBMIT -->
+                        <button type="submit" id="submit_btn" class="btn btn-register mt-2">
+                            ✅ Register as Voter
+                        </button>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Toggle password visibility
+        function togglePw(fieldId, btn) {
+            const field = document.getElementById(fieldId);
+            if (field.type === 'password') {
+                field.type = 'text';
+                btn.textContent = 'Hide';
+            } else {
+                field.type = 'password';
+                btn.textContent = 'Show';
+            }
+        }
+
+        // Password match validation
+        const pw = document.getElementById('password');
+        const cpw = document.getElementById('confirm_password');
+        const msg = document.getElementById('pw_match_msg');
+        const submitBtn = document.getElementById('submit_btn');
+
+        function checkMatch() {
+            if (cpw.value === '') {
+                msg.textContent = '';
+                return;
+            }
+            if (pw.value === cpw.value) {
+                msg.textContent = '✔ Passwords match';
+                msg.className = 'fw-bold text-success';
+                submitBtn.disabled = false;
+            } else {
+                msg.textContent = '✖ Passwords do not match';
+                msg.className = 'fw-bold text-danger';
+                submitBtn.disabled = true;
+            }
+        }
+
+        pw.addEventListener('input', checkMatch);
+        cpw.addEventListener('input', checkMatch);
+
+        // Phone number – digits only
+        document.querySelector('input[name="phone"]').addEventListener('input', function () {
+            this.value = this.value.replace(/\D/g, '').slice(0, 10);
+        });
+
+        // Zipcode – digits only
+        document.querySelector('input[name="zipcode"]').addEventListener('input', function () {
+            this.value = this.value.replace(/\D/g, '').slice(0, 6);
+        });
+    </script>
+
+</body>
+
+</html>

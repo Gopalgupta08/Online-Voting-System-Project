@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SecureVote — Digital Democracy</title>
+
+    <!-- Bootstrap 5.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome 6 (stable, not 7) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=DM+Sans:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+
+    <style>
+        /* ═══════════════════ VARIABLES ═══════════════════ */
+        :root {
+            --navy: #0A1628;
+            --blue: #1A56DB;
+            --sky: #0ACEFE;
+            --accent: #2699FB;
+            --gold: #F59E0B;
+            --light: #F0F6FF;
+            --white: #ffffff;
+            --muted: #64748b;
+            --grad: linear-gradient(135deg, #0ACEFE 0%, #2699FB 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--white);
+            color: var(--navy);
+            overflow-x: hidden;
+        }
+
+        /* ═══════════════════ NAVBAR ═══════════════════ */
+        .site-navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border-bottom: 1.5px solid rgba(38, 153, 251, 0.12);
+            padding: 0 24px;
+            transition: box-shadow 0.3s ease;
+        }
+
+        .site-navbar.scrolled {
+            box-shadow: 0 4px 24px rgba(10, 22, 40, 0.10);
+        }
+
+        .site-navbar .container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 72px;
+        }
+
+        .nav-logo img {
+            height: 54px;
+            object-fit: contain;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 6px;
+            list-style: none;
+        }
+
+        .nav-links .nav-item a {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            letter-spacing: 0.5px;
+            color: var(--navy);
+            text-decoration: none;
+            transition: background 0.2s, color 0.2s, transform 0.15s;
+        }
+
+        .nav-links .nav-item a:hover,
+        .nav-links .nav-item a.active {
+            background: var(--grad);
+            color: white;
+            transform: translateY(-1px);
+        }
+
+        .nav-links .nav-item a.btn-cta {
+            background: var(--grad);
+            color: white;
+        }
+
+        /* Mobile toggler */
+        .nav-toggler {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--navy);
+            cursor: pointer;
+        }
+
+        /* Offcanvas (mobile menu) */
+        .offcanvas-menu {
+            position: fixed;
+            top: 0;
+            right: -100%;
+            width: 260px;
+            height: 100%;
+            background: var(--navy);
+            z-index: 1999;
+            padding: 32px 24px;
+            transition: right 0.35s ease;
+        }
+
+        .offcanvas-menu.open {
+            right: 0;
+        }
+
+        .offcanvas-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(10, 22, 40, 0.5);
+            z-index: 1998;
+        }
+
+        .offcanvas-overlay.open {
+            display: block;
+        }
+
+        .offcanvas-menu .close-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            margin-bottom: 32px;
+        }
+
+        .offcanvas-menu ul {
+            list-style: none;
+        }
+
+        .offcanvas-menu ul li a {
+            display: block;
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            font-size: 1.05rem;
+            font-weight: 500;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            transition: color 0.2s;
+        }
+
+        .offcanvas-menu ul li a:hover {
+            color: var(--sky);
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .nav-toggler {
+                display: block;
+            }
+        }
+
+        /* ═══════════════════ HERO SLIDER ═══════════════════ */
+        .hero-spacer {
+            height: 72px;
+        }
+
+        .carousel-item img {
+            height: 88vh;
+            object-fit: cover;
+            filter: brightness(0.65);
+        }
+
+        .carousel-caption {
+            bottom: 14%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 680px;
+            background: rgba(10, 22, 40, 0.55);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 36px 40px;
+            border-radius: 20px;
+            text-align: center;
+            animation: fadeUp 1s ease;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        .carousel-caption .badge-pill {
+            display: inline-block;
+            background: var(--grad);
+            color: white;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            padding: 5px 14px;
+            border-radius: 20px;
+            margin-bottom: 14px;
+        }
+
+        .carousel-caption h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.6rem, 4vw, 2.4rem);
+            font-weight: 800;
+            color: white;
+            line-height: 1.25;
+            margin-bottom: 12px;
+        }
+
+        .carousel-caption p {
+            font-size: 1.05rem;
+            color: rgba(255, 255, 255, 0.82);
+            margin-bottom: 22px;
+        }
+
+        .carousel-caption .btn-hero {
+            display: inline-block;
+            background: var(--grad);
+            color: white;
+            font-weight: 700;
+            font-size: 0.92rem;
+            padding: 12px 32px;
+            border-radius: 10px;
+            text-decoration: none;
+            border: none;
+            transition: opacity 0.2s, transform 0.15s;
+        }
+
+        .carousel-caption .btn-hero:hover {
+            opacity: 0.88;
+            transform: translateY(-2px);
+        }
+
+        /* ═══════════════════ STATS STRIP ═══════════════════ */
+        .stats-strip {
+            background: var(--navy);
+            padding: 32px 0;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 8px 0;
+        }
+
+        .stat-item .number {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.4rem;
+            font-weight: 800;
+            background: var(--grad);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-item .label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: rgba(255, 255, 255, 0.5);
+            margin-top: 4px;
+        }
+
+        .stat-divider {
+            width: 1px;
+            background: rgba(255, 255, 255, 0.12);
+            height: 60px;
+            margin: auto;
+        }
+
+        /* ═══════════════════ HIGHLIGHTS ═══════════════════ */
+        .highlights-section {
+            background: var(--light);
+            padding: 90px 0;
+        }
+
+        .section-eyebrow {
+            display: inline-block;
+            background: rgba(38, 153, 251, 0.12);
+            color: var(--blue);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            padding: 6px 16px;
+            border-radius: 20px;
+            margin-bottom: 16px;
+        }
+
+        .section-title {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            font-weight: 800;
+            color: var(--navy);
+            line-height: 1.2;
+        }
+
+        .section-subtitle {
+            font-size: 1.05rem;
+            color: var(--muted);
+            max-width: 500px;
+            margin: 14px auto 0;
+        }
+
+        /* Feature Cards */
+        .feature-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px 28px;
+            text-align: center;
+            border: 1.5px solid rgba(38, 153, 251, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--grad);
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+            transform-origin: left;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 24px 48px rgba(38, 153, 251, 0.15);
+            border-color: rgba(38, 153, 251, 0.3);
+        }
+
+        .feature-card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .feature-icon {
+            width: 72px;
+            height: 72px;
+            border-radius: 18px;
+            background: linear-gradient(135deg, rgba(10, 206, 254, 0.12), rgba(38, 153, 251, 0.18));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 22px;
+            font-size: 1.8rem;
+            color: var(--blue);
+            transition: background 0.3s;
+        }
+
+        .feature-card:hover .feature-icon {
+            background: var(--grad);
+            color: white;
+        }
+
+        .feature-card h4 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--navy);
+            margin-bottom: 10px;
+        }
+
+        .feature-card p {
+            font-size: 0.92rem;
+            color: var(--muted);
+            line-height: 1.7;
+        }
+
+        /* ═══════════════════ CTA BANNER ═══════════════════ */
+        .cta-section {
+            background: var(--navy);
+            padding: 80px 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: -80px;
+            right: -80px;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(10, 206, 254, 0.12) 0%, transparent 70%);
+        }
+
+        .cta-section::after {
+            content: '';
+            position: absolute;
+            bottom: -100px;
+            left: -100px;
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(38, 153, 251, 0.10) 0%, transparent 70%);
+        }
+
+        .cta-section h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: clamp(1.8rem, 4vw, 2.8rem);
+            font-weight: 800;
+            color: white;
+        }
+
+        .cta-section p {
+            color: rgba(255, 255, 255, 0.65);
+            font-size: 1.05rem;
+            margin-top: 12px;
+        }
+
+        .btn-cta-primary {
+            display: inline-block;
+            background: var(--grad);
+            color: white;
+            font-weight: 700;
+            font-size: 0.95rem;
+            padding: 14px 36px;
+            border-radius: 12px;
+            text-decoration: none;
+            transition: opacity 0.2s, transform 0.15s;
+            border: none;
+        }
+
+        .btn-cta-secondary {
+            display: inline-block;
+            background: transparent;
+            color: white;
+            font-weight: 600;
+            font-size: 0.95rem;
+            padding: 14px 36px;
+            border-radius: 12px;
+            text-decoration: none;
+            border: 1.5px solid rgba(255, 255, 255, 0.3);
+            transition: background 0.2s, transform 0.15s;
+            margin-left: 12px;
+        }
+
+        .btn-cta-primary:hover {
+            opacity: 0.88;
+            transform: translateY(-2px);
+            color: white;
+        }
+
+        .btn-cta-secondary:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+            color: white;
+        }
+
+        /* ═══════════════════ FOOTER ═══════════════════ */
+        footer {
+            background: #060e1c;
+            color: rgba(255, 255, 255, 0.5);
+            padding: 24px 0;
+            font-size: 0.85rem;
+        }
+
+        footer a {
+            color: rgba(255, 255, 255, 0.5);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        footer a:hover {
+            color: var(--sky);
+        }
+
+        /* ═══════════════════ SCROLL ANIMATION ═══════════════════ */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.7s ease, transform 0.7s ease;
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-delay-1 {
+            transition-delay: 0.1s;
+        }
+
+        .reveal-delay-2 {
+            transition-delay: 0.2s;
+        }
+
+        .reveal-delay-3 {
+            transition-delay: 0.3s;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ═══════ NAVBAR ═══════ -->
+    <nav class="site-navbar" id="siteNavbar">
+        <div class="container">
+            <a href="{{ url_for('home') }}" class="nav-logo">
+                <img src="{{ url_for('static', filename='images/voting_logo.jpg') }}" alt="SecureVote Logo">
+            </a>
+
+            <ul class="nav-links">
+                <li class="nav-item"><a href="{{ url_for('home') }}" class="active">Home</a></li>
+                <li class="nav-item"><a href="{{ url_for('user_dashboard') }}">User</a></li>
+                <li class="nav-item"><a href="{{ url_for('admin_home') }}">Admin</a></li>
+                <li class="nav-item"><a href="{{ url_for('user_dashboard') }}" class="btn-cta">
+                        <i class="fa fa-vote-yea me-1"></i> Vote Now
+                    </a></li>
+            </ul>
+
+            <!-- Mobile toggler -->
+            <button class="nav-toggler" id="navToggler" aria-label="Open menu">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Mobile Offcanvas -->
+    <div class="offcanvas-overlay" id="offcanvasOverlay"></div>
+    <div class="offcanvas-menu" id="mobileMenu">
+        <button class="close-btn" id="closeMenu"><i class="fas fa-times"></i></button>
+        <ul>
+            <li><a href="{{ url_for('home') }}"><i class="fas fa-home me-2"></i> Home</a></li>
+            <li><a href="{{ url_for('user_dashboard') }}"><i class="fas fa-user me-2"></i> User</a></li>
+            <li><a href="{{ url_for('admin_home') }}"><i class="fas fa-shield-alt me-2"></i> Admin</a></li>
+            <li><a href="{{ url_for('user_dashboard') }}" style="color: var(--sky);">
+                    <i class="fas fa-vote-yea me-2"></i> Vote Now
+                </a></li>
+        </ul>
+    </div>
+
+    <!-- Spacer -->
+    <div class="hero-spacer"></div>
+
+    <!-- ═══════ HERO CAROUSEL ═══════ -->
+    <div id="slider1" class="carousel slide carousel-fade" data-bs-ride="carousel" data-bs-interval="5000">
+        <div class="carousel-indicators">
+            <button type="button" data-bs-target="#slider1" data-bs-slide-to="0" class="active" aria-current="true"
+                aria-label="Slide 1"></button>
+            <button type="button" data-bs-target="#slider1" data-bs-slide-to="1" aria-label="Slide 2"></button>
+            <button type="button" data-bs-target="#slider1" data-bs-slide-to="2" aria-label="Slide 3"></button>
+        </div>
+
+        <div class="carousel-inner">
+            <div class="carousel-item active">
+                <img src="{{ url_for('static', filename='images/voting4.webp') }}" alt="Democracy"
+                    class="d-block w-100">
+                <div class="carousel-caption">
+                    <span class="badge-pill">🇮🇳 Digital India Initiative</span>
+                    <h2>Your Vote, Your Future</h2>
+                    <p>Participate in India's secure digital democracy platform — fast, transparent, and accessible.</p>
+                    <a href="{{ url_for('user_dashboard') }}" class="btn-hero">Get Started &nbsp;<i
+                            class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <img src="{{ url_for('static', filename='images/voting2.webp') }}" alt="Secure Voting"
+                    class="d-block w-100">
+                <div class="carousel-caption">
+                    <span class="badge-pill">🔒 Bank-Grade Security</span>
+                    <h2>Vote Smartly, Vote Securely</h2>
+                    <p>Your voice shapes the future. Multi-layer encryption keeps every ballot safe.</p>
+                    <a href="{{ url_for('user_dashboard') }}" class="btn-hero">Cast Your Vote &nbsp;<i
+                            class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+            <div class="carousel-item">
+                <img src="{{ url_for('static', filename='images/voting3.webp') }}" alt="Democracy Online"
+                    class="d-block w-100">
+                <div class="carousel-caption">
+                    <span class="badge-pill">📊 Live Results</span>
+                    <h2>Empowering Democracy Online</h2>
+                    <p>Fast, transparent, and accessible digital voting — anywhere, anytime.</p>
+                    <a href="{{ url_for('user_dashboard') }}" class="btn-hero">User Access &nbsp;<i
+                            class="fas fa-arrow-right"></i></a>
+                </div>
+            </div>
+        </div>
+
+        <button class="carousel-control-prev" type="button" data-bs-target="#slider1" data-bs-slide="prev">
+            <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Previous</span>
+        </button>
+        <button class="carousel-control-next" type="button" data-bs-target="#slider1" data-bs-slide="next">
+            <span class="carousel-control-next-icon" aria-hidden="true"></span>
+            <span class="visually-hidden">Next</span>
+        </button>
+    </div>
+
+    <!-- ═══════ STATS STRIP ═══════ -->
+    <section class="stats-strip">
+        <div class="container">
+            <div class="row align-items-center text-center g-3">
+                <div class="col-6 col-md-3 reveal">
+                    <div class="stat-item">
+                        <div class="number" data-target="12">0</div>
+                        <div class="label">Elections Held</div>
+                    </div>
+                </div>
+                <div class="col-md-1 d-none d-md-block">
+                    <div class="stat-divider"></div>
+                </div>
+                <div class="col-6 col-md-3 reveal reveal-delay-1">
+                    <div class="stat-item">
+                        <div class="number" data-target="45000">0</div>
+                        <div class="label">Votes Cast</div>
+                    </div>
+                </div>
+                <div class="col-md-1 d-none d-md-block">
+                    <div class="stat-divider"></div>
+                </div>
+                <div class="col-6 col-md-2 reveal reveal-delay-2">
+                    <div class="stat-item">
+                        <div class="number" data-target="99.9">0</div>
+                        <div class="label">Uptime %</div>
+                    </div>
+                </div>
+                <div class="col-md-1 d-none d-md-block">
+                    <div class="stat-divider"></div>
+                </div>
+                <div class="col-6 col-md-1 reveal reveal-delay-3">
+                    <div class="stat-item">
+                        <div class="number" data-target="256">0</div>
+                        <div class="label">Bit Encryption</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════ HIGHLIGHTS ═══════ -->
+    <section class="highlights-section">
+        <div class="container">
+            <div class="row mb-5 text-center reveal">
+                <div class="col-12">
+                    <span class="section-eyebrow">Platform Features</span>
+                    <h2 class="section-title">Why Choose Our Platform?</h2>
+                    <p class="section-subtitle">Built with security, accessibility, and transparency at its core.</p>
+                </div>
+            </div>
+
+            <div class="row gy-4">
+                <div class="col-lg-4 col-sm-6 reveal reveal-delay-1">
+                    <div class="feature-card h-100">
+                        <div class="feature-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h4>Secure Authentication</h4>
+                        <p>Multi-layer security with photo verification & AES-256 encrypted data storage. Your identity
+                            stays protected.</p>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-sm-6 reveal reveal-delay-2">
+                    <div class="feature-card h-100">
+                        <div class="feature-icon">
+                            <i class="fas fa-vote-yea"></i>
+                        </div>
+                        <h4>Easy Voting</h4>
+                        <p>Simple, intuitive interface for casting votes in active elections — designed for all age
+                            groups and skill levels.</p>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-sm-6 reveal reveal-delay-3">
+                    <div class="feature-card h-100">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <h4>Real-Time Results</h4>
+                        <p>Transparent vote counting with live results and comprehensive analytics — no waiting, no
+                            doubts.</p>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-sm-6 reveal">
+                    <div class="feature-card h-100">
+                        <div class="feature-icon">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <h4>Mobile Friendly</h4>
+                        <p>Fully responsive design ensures a seamless experience on any device, from smartphone to
+                            desktop.</p>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-sm-6 reveal reveal-delay-1">
+                    <div class="feature-card h-100">
+                        <div class="feature-icon">
+                            <i class="fas fa-id-card"></i>
+                        </div>
+                        <h4>Verified Voters Only</h4>
+                        <p>Aadhar, PAN, and Voter ID verification ensures only eligible citizens can register and
+                            participate.</p>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-sm-6 reveal reveal-delay-2">
+                    <div class="feature-card h-100">
+                        <div class="feature-icon">
+                            <i class="fas fa-eye"></i>
+                        </div>
+                        <h4>Full Transparency</h4>
+                        <p>Every vote is auditable. Admins and citizens can verify results without compromising ballot
+                            privacy.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════ CTA BANNER ═══════ -->
+    <section class="cta-section">
+        <div class="container text-center position-relative" style="z-index:2;">
+            <div class="reveal">
+                <span class="section-eyebrow" style="background:rgba(10,206,254,0.15); color:var(--sky);">Register
+                    Today</span>
+                <h2 class="mt-2">Ready to Cast Your Vote?</h2>
+                <p>Join thousands of verified citizens participating in India's digital democracy.</p>
+                <div class="mt-4">
+                    <a href="{{ url_for('user_dashboard') }}" class="btn-cta-primary">
+                        <i class="fas fa-user-plus me-2"></i>Register as Voter
+                    </a>
+                    <a href="{{ url_for('admin_home') }}" class="btn-cta-secondary">
+                        <i class="fas fa-info-circle me-2"></i>Learn More
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════ FOOTER ═══════ -->
+    <footer>
+        <div class="container">
+            <div class="row align-items-center py-1">
+                <div class="col-md-6">
+                    <p class="mb-0">© {{ current_year or 2025 }} — <strong style="color:var(--sky)">SecureVote</strong>.
+                        All rights reserved.</p>
+                </div>
+                <div class="col-md-6 text-md-end mt-2 mt-md-0">
+                    <a href="#" class="me-3">Privacy Policy</a>
+                    <a href="#">Terms of Use</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // ── Navbar scroll effect
+        const navbar = document.getElementById('siteNavbar');
+        window.addEventListener('scroll', () => {
+            navbar.classList.toggle('scrolled', window.scrollY > 40);
+        });
+
+        // ── Mobile offcanvas
+        const toggler = document.getElementById('navToggler');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const overlay = document.getElementById('offcanvasOverlay');
+        const closeBtn = document.getElementById('closeMenu');
+
+        function openMenu() {
+            mobileMenu.classList.add('open');
+            overlay.classList.add('open');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeMenu() {
+            mobileMenu.classList.remove('open');
+            overlay.classList.remove('open');
+            document.body.style.overflow = '';
+        }
+
+        toggler.addEventListener('click', openMenu);
+        closeBtn.addEventListener('click', closeMenu);
+        overlay.addEventListener('click', closeMenu);
+
+        // ── Scroll reveal
+        const reveals = document.querySelectorAll('.reveal');
+        const revealObs = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    e.target.classList.add('visible');
+                    revealObs.unobserve(e.target);
+                }
+            });
+        }, { threshold: 0.12 });
+
+        reveals.forEach(el => revealObs.observe(el));
+
+        // ── Counter animation
+        const counters = document.querySelectorAll('.stat-item .number');
+        const counterObs = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (!entry.isIntersecting) return;
+                const el = entry.target;
+                const target = parseFloat(el.dataset.target);
+                const isDecimal = target % 1 !== 0;
+                const duration = 1800;
+                const step = target / (duration / 16);
+                let current = 0;
+
+                const timer = setInterval(() => {
+                    current += step;
+                    if (current >= target) {
+                        current = target;
+                        clearInterval(timer);
+                    }
+                    el.textContent = isDecimal
+                        ? current.toFixed(1) + (target === 99.9 ? '%' : '')
+                        : Math.round(current).toLocaleString();
+                }, 16);
+
+                counterObs.unobserve(el);
+            });
+        }, { threshold: 0.5 });
+
+        counters.forEach(el => counterObs.observe(el));
+    </script>
+
+</body>
+
+</html>

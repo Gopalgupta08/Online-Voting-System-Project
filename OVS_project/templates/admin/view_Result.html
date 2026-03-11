@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Election Results — VoteSecure</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- BUG FIX: FA 7 doesn't exist publicly — using 6.5 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <!-- BUG FIX: Chart.js was used but never loaded in <head> -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- Fonts: Bricolage Grotesque (editorial) + Plus Jakarta Sans (body) -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #f4f3f0;
+            --white: #ffffff;
+            --ink: #13111a;
+            --slate: #3b3751;
+            --muted: #8f8da8;
+            --border: #e5e3f0;
+            --purple: #6c3cf7;
+            --purple-lt: #f0ecff;
+            --purple-md: rgba(108, 60, 247, 0.1);
+            --gold: #f59e0b;
+            --emerald: #059669;
+            --rose: #e11d48;
+            --sky: #0ea5e9;
+            --radius: 14px;
+            --shadow: 0 2px 16px rgba(19, 17, 26, 0.07);
+            --shadow-lg: 0 12px 48px rgba(19, 17, 26, 0.13);
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            color: var(--ink);
+            min-height: 100vh;
+        }
+
+        /* ── NAVBAR ── */
+        .site-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            height: 66px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+            background: rgba(244, 243, 240, 0.88);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--border);
+            transition: box-shadow 0.3s;
+        }
+
+        .site-nav.scrolled {
+            box-shadow: var(--shadow);
+        }
+
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            text-decoration: none;
+        }
+
+        .nav-brand img {
+            height: 38px;
+            width: 38px;
+            object-fit: cover;
+            border-radius: 10px;
+            border: 2px solid var(--purple);
+        }
+
+        .brand-name {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: var(--ink);
+        }
+
+        .brand-name span {
+            color: var(--purple);
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 15px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--slate);
+            text-decoration: none;
+            border-radius: 8px;
+            border: 1px solid transparent;
+            transition: all 0.18s;
+        }
+
+        .nav-links a:hover {
+            background: var(--purple-lt);
+            color: var(--purple);
+            border-color: rgba(108, 60, 247, 0.15);
+        }
+
+        .nav-links a.active {
+            background: var(--purple);
+            color: #fff;
+            border-color: var(--purple);
+        }
+
+        .nav-links a.active:hover {
+            background: #5a2ee0;
+        }
+
+        .nav-toggle {
+            display: none;
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--slate);
+            width: 38px;
+            height: 38px;
+            border-radius: 8px;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        /* BUG FIX: offcanvas now exists */
+        #mobileMenu.offcanvas {
+            background: var(--white) !important;
+        }
+
+        #mobileMenu .offcanvas-header {
+            border-bottom: 1px solid var(--border);
+        }
+
+        #mobileMenu .offcanvas-title {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-weight: 800;
+            color: var(--purple);
+        }
+
+        .mob-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            border-radius: 8px;
+            color: var(--slate);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            margin-bottom: 3px;
+            transition: all 0.18s;
+        }
+
+        .mob-link:hover {
+            background: var(--purple-lt);
+            color: var(--purple);
+        }
+
+        /* ── HERO ── */
+        .hero {
+            position: relative;
+            height: 92vh;
+            overflow: hidden;
+        }
+
+        .carousel,
+        .carousel-inner,
+        .carousel-item {
+            height: 100%;
+        }
+
+        .carousel-item img {
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.35) saturate(1.15);
+            transform: scale(1.06);
+            transition: transform 7s ease;
+        }
+
+        .carousel-item.active img {
+            transform: scale(1);
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            background: linear-gradient(140deg, rgba(108, 60, 247, 0.18) 0%, transparent 55%);
+            pointer-events: none;
+        }
+
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            z-index: 2;
+            height: 160px;
+            background: linear-gradient(to top, var(--bg), transparent);
+            pointer-events: none;
+        }
+
+        .carousel-caption {
+            z-index: 3;
+            bottom: auto;
+            top: 50%;
+            left: 9%;
+            right: auto;
+            transform: translateY(-50%);
+            text-align: left;
+            padding: 0;
+            background: none;
+            animation: heroIn 0.9s ease both;
+        }
+
+        @keyframes heroIn {
+            from {
+                opacity: 0;
+                transform: translateY(calc(-50% + 22px));
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(-50%);
+            }
+        }
+
+        .caption-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: #c4b5fd;
+            background: rgba(196, 181, 253, 0.1);
+            border: 1px solid rgba(196, 181, 253, 0.22);
+            padding: 5px 14px;
+            border-radius: 20px;
+            margin-bottom: 18px;
+        }
+
+        .carousel-caption h2 {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: clamp(2.2rem, 5vw, 4rem);
+            font-weight: 800;
+            color: #fff;
+            line-height: 1.1;
+            margin-bottom: 14px;
+            max-width: 560px;
+        }
+
+        .carousel-caption h2 em {
+            font-style: normal;
+            color: #c4b5fd;
+        }
+
+        .carousel-caption p {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.62);
+            max-width: 400px;
+        }
+
+        /* ── RESULTS SECTION ── */
+        .results-section {
+            padding: 72px 0 88px;
+        }
+
+        .section-eyebrow {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: var(--purple);
+            margin-bottom: 8px;
+        }
+
+        .section-eyebrow::before {
+            content: '';
+            display: block;
+            width: 20px;
+            height: 2px;
+            background: var(--purple);
+            border-radius: 1px;
+        }
+
+        .section-title {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--ink);
+            margin-bottom: 36px;
+        }
+
+        /* ── ELECTION PICKER ── */
+        .picker-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 24px 24px 20px;
+            margin-bottom: 36px;
+        }
+
+        .picker-label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: var(--muted);
+            margin-bottom: 9px;
+        }
+
+        .form-select-custom {
+            width: 100%;
+            padding: 11px 16px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--ink);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            font-size: 0.93rem;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%238f8da8' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 14px center;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+
+        .form-select-custom:focus {
+            outline: none;
+            border-color: var(--purple);
+            box-shadow: 0 0 0 3px var(--purple-md);
+        }
+
+        /* ── WINNER BANNER ── */
+        .winner-banner {
+            background: linear-gradient(120deg, #1a0a3d 0%, #2d1a6e 100%);
+            border: 1px solid rgba(108, 60, 247, 0.3);
+            border-radius: var(--radius);
+            padding: 28px 30px;
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            position: relative;
+            overflow: hidden;
+            animation: bannerIn 0.5s ease both;
+        }
+
+        @keyframes bannerIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .winner-banner::before {
+            content: '';
+            position: absolute;
+            top: -40px;
+            right: -40px;
+            width: 180px;
+            height: 180px;
+            background: radial-gradient(circle, rgba(108, 60, 247, 0.25), transparent 70%);
+        }
+
+        .winner-avatar {
+            width: 72px;
+            height: 72px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 3px solid var(--gold);
+            flex-shrink: 0;
+        }
+
+        .winner-crown {
+            position: absolute;
+            font-size: 1.8rem;
+            top: 12px;
+            left: 68px;
+            filter: drop-shadow(0 2px 6px rgba(245, 158, 11, 0.6));
+        }
+
+        .winner-info {
+            flex: 1;
+        }
+
+        .winner-label {
+            font-size: 0.68rem;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .winner-name {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 3px;
+        }
+
+        .winner-party {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.55);
+        }
+
+        .winner-votes {
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .winner-votes .num {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--gold);
+            line-height: 1;
+        }
+
+        .winner-votes .lbl {
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.45);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        /* ── RESULTS TABLE ── */
+        .results-table-wrap {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            margin-bottom: 28px;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .results-table thead th {
+            padding: 13px 20px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--muted);
+            background: var(--bg);
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
+        }
+
+        .results-table tbody tr {
+            border-bottom: 1px solid var(--border);
+            transition: background 0.18s;
+        }
+
+        .results-table tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        .results-table tbody tr:hover {
+            background: #faf9ff;
+        }
+
+        .results-table tbody tr.winner-row {
+            background: #faf7ff;
+        }
+
+        .results-table tbody td {
+            padding: 14px 20px;
+            vertical-align: middle;
+        }
+
+        .rank-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 800;
+        }
+
+        .rank-1 {
+            background: #fef3c7;
+            color: #b45309;
+        }
+
+        .rank-2 {
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .rank-3 {
+            background: #fdf4f0;
+            color: #9a3412;
+        }
+
+        .rank-n {
+            background: var(--bg);
+            color: var(--muted);
+        }
+
+        .candidate-img {
+            width: 46px;
+            height: 46px;
+            object-fit: cover;
+            border-radius: 50%;
+            border: 2px solid var(--border);
+        }
+
+        .cand-name {
+            font-weight: 600;
+            color: var(--ink);
+            font-size: 0.93rem;
+        }
+
+        .party-tag {
+            display: inline-block;
+            font-size: 0.72rem;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 20px;
+            background: var(--purple-lt);
+            color: var(--purple);
+        }
+
+        .vote-num {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: 1.1rem;
+            font-weight: 800;
+            color: var(--ink);
+        }
+
+        /* Vote share bar */
+        .bar-wrap {
+            width: 120px;
+            background: var(--border);
+            border-radius: 3px;
+            height: 6px;
+            overflow: hidden;
+        }
+
+        .bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--purple), #a78bfa);
+            border-radius: 3px;
+            transition: width 0.7s ease;
+        }
+
+        .bar-pct {
+            font-size: 0.72rem;
+            color: var(--muted);
+            margin-top: 3px;
+        }
+
+        .winner-star {
+            color: var(--gold);
+            font-size: 0.8rem;
+            margin-left: 4px;
+        }
+
+        /* ── CHART ── */
+        .chart-card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px;
+        }
+
+        .chart-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .chart-title {
+            font-family: 'Bricolage Grotesque', sans-serif;
+            font-size: 1rem;
+            font-weight: 800;
+            color: var(--ink);
+        }
+
+        .chart-type-btns {
+            display: flex;
+            gap: 6px;
+        }
+
+        .chart-btn {
+            padding: 5px 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: none;
+            color: var(--muted);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .chart-btn.active {
+            background: var(--purple);
+            color: #fff;
+            border-color: var(--purple);
+        }
+
+        /* ── EMPTY STATE ── */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--muted);
+        }
+
+        .empty-state i {
+            font-size: 2.5rem;
+            color: var(--border);
+            margin-bottom: 12px;
+        }
+
+        .empty-state p {
+            font-size: 0.88rem;
+        }
+
+        /* ── TOAST ── */
+        .toast-area {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .toast-msg {
+            min-width: 260px;
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: var(--shadow-lg);
+            animation: toastIn 0.3s ease both;
+            font-size: 0.87rem;
+        }
+
+        @keyframes toastIn {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .toast-msg.success i {
+            color: var(--emerald);
+        }
+
+        .toast-msg.error i {
+            color: var(--rose);
+        }
+
+        /* ── RESPONSIVE ── */
+        @media (max-width: 768px) {
+            .site-nav {
+                padding: 0 16px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .nav-toggle {
+                display: inline-flex;
+            }
+
+            .carousel-caption {
+                left: 5%;
+            }
+
+            .results-section {
+                padding: 44px 0 64px;
+            }
+
+            .winner-votes {
+                display: none;
+            }
+
+            .bar-wrap {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ── NAVBAR ── -->
+    <nav class="site-nav" id="siteNav">
+        <a href="{{ url_for('home') }}" class="nav-brand">
+            <img src="{{ url_for('static', filename='images/voting_logo.jpg') }}" alt="VoteSecure">
+            <span class="brand-name">Vote<span>Secure</span></span>
+        </a>
+
+        <ul class="nav-links">
+            <li><a href="{{ url_for('home') }}"><i class="fa-solid fa-house fa-xs"></i> Home</a></li>
+            <li><a href="{{ url_for('admin_home') }}" class="active"><i class="fa-solid fa-shield-halved fa-xs"></i>
+                    Admin</a></li>
+        </ul>
+
+        <!-- BUG FIX: toggler target #mobileMenu now exists -->
+        <button class="nav-toggle" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu"
+            aria-label="Menu">
+            <i class="fa-solid fa-bars"></i>
+        </button>
+    </nav>
+
+    <!-- BUG FIX: #mobileMenu offcanvas now exists (was completely missing) -->
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileMenu">
+        <div class="offcanvas-header">
+            <h5 class="offcanvas-title"><i class="fa-solid fa-trophy me-2"></i>VoteSecure</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body">
+            <a href="{{ url_for('home') }}" class="mob-link"><i class="fa-solid fa-house"></i> Home</a>
+            <a href="{{ url_for('admin_home') }}" class="mob-link"><i class="fa-solid fa-shield-halved"></i> Admin</a>
+        </div>
+    </div>
+
+    <!-- ── HERO CAROUSEL ── -->
+    <section class="hero">
+        <div id="slider1" class="carousel slide carousel-fade h-100" data-bs-ride="carousel" data-bs-interval="5500">
+            <div class="carousel-indicators">
+                <button type="button" data-bs-target="#slider1" data-bs-slide-to="0" class="active"></button>
+                <button type="button" data-bs-target="#slider1" data-bs-slide-to="1"></button>
+            </div>
+            <div class="carousel-inner h-100">
+                <div class="carousel-item active h-100">
+                    <img src="{{ url_for('static', filename='images/voting2.webp') }}" class="d-block w-100" alt="">
+                    <div class="carousel-caption">
+                        <div class="caption-chip"><i class="fa-solid fa-trophy fa-xs"></i> Final Results</div>
+                        <h2>Election <em>Results</em><br>Are Live</h2>
+                        <p>Transparent, real-time election results verified and published here.</p>
+                    </div>
+                </div>
+                <div class="carousel-item h-100">
+                    <img src="{{ url_for('static', filename='images/voting3.webp') }}" class="d-block w-100" alt="">
+                    <div class="carousel-caption">
+                        <div class="caption-chip"><i class="fa-solid fa-chart-bar fa-xs"></i> Analytics</div>
+                        <h2>Every Vote<br><em>Counted</em></h2>
+                        <p>See live charts and detailed breakdowns of the election outcome.</p>
+                    </div>
+                </div>
+            </div>
+            <button class="carousel-control-prev" type="button" data-bs-target="#slider1" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon"></span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#slider1" data-bs-slide="next">
+                <span class="carousel-control-next-icon"></span>
+            </button>
+        </div>
+    </section>
+
+    <!-- ── RESULTS SECTION ── -->
+<section class="results-section" id="results-section">
+    <div class="container">
+        <div class="section-eyebrow">Election Results</div>
+        <h2 class="section-title">Live Election Results</h2>
+
+        <!-- Election Picker -->
+        <div class="election-picker">
+            <div class="picker-group">
+                <label for="electionSelect">Select Election</label>
+                <select id="electionSelect" class="form-select-custom">
+                    <option value="">— Choose an election —</option>
+                    {% for election in elections %}
+                    <option value="{{ election.id }}">{{ election.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <!-- Placeholder -->
+        <div id="noSelectionMsg" style="text-align:center;padding:3rem;color:var(--muted);">
+            <i class="fa-solid fa-hand-pointer fa-2x" style="margin-bottom:1rem;"></i>
+            <p>Please select an election to view results.</p>
+        </div>
+
+        <!-- Results Section (hidden until election selected) -->
+        <div id="resultsSection" style="display:none;">
+
+            <!-- Winner Banner -->
+            <div id="winnerBanner" style="margin-bottom:1.5rem;"></div>
+
+            <!-- ✅ Old Bootstrap-style result card -->
+            <div class="result-card" id="resultCard">
+                <h4 id="electionTitle" style="margin-bottom:0.5rem;"></h4>
+                <p>Total Votes: <strong id="totalVotes">0</strong></p>
+
+                <div id="winnerBadge" style="display:none;" class="winner-badge"></div>
+
+                <table class="table table-bordered mt-3">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>#</th>
+                            <th>Photo</th>
+                            <th>Candidate</th>
+                            <th>Party</th>
+                            <th>Votes</th>
+                            <th>Percentage</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsTableBody"></tbody>
+                </table>
+            </div>
+
+            <!-- Chart -->
+            <div class="chart-card" id="chartCard" style="margin-top:2rem;">
+                <div class="chart-header">
+                    <div class="chart-title">
+                        <i class="fa-solid fa-chart-bar me-2" style="color:var(--purple)"></i>
+                        Vote Distribution
+                    </div>
+                    <div class="chart-type-btns">
+                        <button class="chart-btn active" onclick="switchChart('bar', this)">Bar</button>
+                        <button class="chart-btn" onclick="switchChart('doughnut', this)">Doughnut</button>
+                    </div>
+                </div>
+                <canvas id="resultChart" height="100"></canvas>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<div class="toast-area" id="toastArea"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    window.addEventListener('scroll', () => {
+        document.getElementById('siteNav').classList.toggle('scrolled', scrollY > 10);
+    });
+
+    function toast(msg, type = 'success') {
+        const el = document.createElement('div');
+        el.className = `toast-msg ${type}`;
+        const icon = type === 'success' ? 'fa-circle-check' : 'fa-circle-exclamation';
+        el.innerHTML = `<i class="fa-solid ${icon}"></i><span>${msg}</span>`;
+        document.getElementById('toastArea').appendChild(el);
+        setTimeout(() => el.remove(), 4500);
+    }
+
+    let voteChart = null;
+    let currentChartData = [];
+    let currentChartType = 'bar';
+
+    const PALETTE = [
+        'rgba(108,60,247,0.85)', 'rgba(16,185,129,0.85)',
+        'rgba(245,158,11,0.85)', 'rgba(239,68,68,0.85)',
+        'rgba(14,165,233,0.85)', 'rgba(168,85,247,0.85)',
+        'rgba(234,179,8,0.85)',  'rgba(236,72,153,0.85)',
+    ];
+
+    document.getElementById('electionSelect').addEventListener('change', function () {
+        const id = this.value;
+        const text = this.options[this.selectedIndex].text;
+        if (id) {
+            document.getElementById('noSelectionMsg').style.display = 'none';
+            // ✅ Set election title dynamically
+            document.getElementById('electionTitle').textContent = text;
+            loadResults(id);
+        } else {
+            document.getElementById('noSelectionMsg').style.display = 'block';
+            document.getElementById('resultsSection').style.display = 'none';
+        }
+    });
+
+    function loadResults(electionId) {
+        fetch(`/api/results/${electionId}`)
+            .then(res => {
+                if (!res.ok) throw new Error('Server error');
+                return res.json();
+            })
+            .then(data => {
+                // ✅ Extract results array
+                const results = data.results;
+                currentChartData = results;
+
+                document.getElementById('resultsSection').style.display = 'block';
+                updateWinnerBanner(results);
+                updateTable(results);
+                updateChart(results, currentChartType);
+            })
+            .catch(() => toast('Failed to load results. Please try again.', 'error'));
+    }
+
+    function updateWinnerBanner(results) {
+        const banner = document.getElementById('winnerBanner');
+        const badge  = document.getElementById('winnerBadge');
+
+        if (!results || results.length === 0) {
+            banner.style.display = 'none';
+            badge.style.display  = 'none';
+            return;
+        }
+
+        const sorted = [...results].sort((a, b) => b.vote_count - a.vote_count);
+        const w = sorted[0];
+        const total = sorted.reduce((s, c) => s + (c.vote_count || 0), 0);
+
+        // ✅ Update total votes
+        document.getElementById('totalVotes').textContent = total;
+
+        // ✅ Winner badge (old style)
+        badge.style.display = 'block';
+        badge.innerHTML = `🏆 Winner: ${w.candidate_name} (${w.party_name}) — ${w.vote_count} votes`;
+
+        // ✅ Winner banner card
+        const photo = w.photo ? '/' + w.photo : '';
+        banner.innerHTML = `
+        <div class="winner-banner" style="display:flex;align-items:center;gap:1.5rem;
+             background:linear-gradient(135deg,#2d1a6e,#4c1d95);
+             border-radius:16px;padding:1.5rem 2rem;color:#fff;margin-bottom:1rem;">
+            <div style="position:relative;flex-shrink:0;">
+                <img src="${photo}" class="winner-avatar"
+                    style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:3px solid #f59e0b;"
+                    alt="${w.candidate_name}"
+                    onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(w.candidate_name)}&background=2d1a6e&color=f59e0b&size=96'">
+                <span style="position:absolute;top:-8px;right:-8px;font-size:1.2rem;">👑</span>
+            </div>
+            <div>
+                <div style="font-size:0.75rem;letter-spacing:1px;opacity:0.8;text-transform:uppercase;">
+                    <i class="fa-solid fa-trophy fa-xs"></i> Winner
+                </div>
+                <div style="font-size:1.4rem;font-weight:700;">${w.candidate_name}</div>
+                <div style="opacity:0.75;">${w.party_name}</div>
+            </div>
+            <div style="margin-left:auto;text-align:center;">
+                <div style="font-size:2rem;font-weight:800;color:#f59e0b;">${w.vote_count}</div>
+                <div style="font-size:0.8rem;opacity:0.75;">Total Votes</div>
+            </div>
+        </div>`;
+    }
+
+    function updateTable(results) {
+        const tbody = document.getElementById('resultsTableBody');
+        tbody.innerHTML = '';
+
+        if (!results || results.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" class="text-center text-muted py-4">
+                No candidates found for this election.</td></tr>`;
+            return;
+        }
+
+        // ✅ Sort by vote_count descending
+        const sorted = [...results].sort((a, b) => b.vote_count - a.vote_count);
+        const total  = sorted.reduce((s, c) => s + (c.vote_count || 0), 0);
+
+        sorted.forEach((r, i) => {
+            const pct      = total > 0 ? ((r.vote_count / total) * 100).toFixed(1) : 0;
+            const isWinner = i === 0;
+            const photo    = r.photo ? '/' + r.photo : '';
+
+            // ✅ Exact old style: table-success for winner row
+            tbody.innerHTML += `
+            <tr ${isWinner ? 'class="table-success"' : ''}>
+                <td>${i + 1}</td>
+                <td>
+                    ${photo
+                        ? `<img src="${photo}" width="40" height="40"
+                               style="border-radius:50%;object-fit:cover;"
+                               onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(r.candidate_name)}&background=f0ecff&color=6c3cf7&size=96'">`
+                        : `<img src="https://ui-avatars.com/api/?name=${encodeURIComponent(r.candidate_name)}&background=f0ecff&color=6c3cf7&size=96"
+                               width="40" height="40" style="border-radius:50%;object-fit:cover;">`
+                    }
+                </td>
+                <td>${r.candidate_name} ${isWinner ? '🏆' : ''}</td>
+                <td>${r.party_name}</td>
+                <td><strong>${r.vote_count}</strong></td>
+                <td>
+                    <div style="background:#e9ecef;border-radius:10px;height:20px;width:150px;">
+                        <div style="background:#28a745;width:${pct}%;height:100%;border-radius:10px;"></div>
+                    </div>
+                    ${pct}%
+                </td>
+            </tr>`;
+        });
+    }
+
+    function switchChart(type, btn) {
+        document.querySelectorAll('.chart-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentChartType = type;
+        updateChart(currentChartData, type);
+    }
+
+    function updateChart(results, type = 'bar') {
+        const ctx = document.getElementById('resultChart');
+        if (voteChart) voteChart.destroy();
+
+        const sorted = [...results].sort((a, b) => b.vote_count - a.vote_count);
+
+        voteChart = new Chart(ctx, {
+            type,
+            data: {
+                labels: sorted.map(c => c.candidate_name),
+                datasets: [{
+                    label: 'Votes',
+                    data: sorted.map(c => c.vote_count),
+                    backgroundColor: sorted.map((_, i) => PALETTE[i % PALETTE.length]),
+                    borderRadius: type === 'bar' ? 8 : 0,
+                    borderSkipped: false,
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: type !== 'bar' },
+                    tooltip: {
+                        callbacks: {
+                            label: ctx => ` ${ctx.parsed.y ?? ctx.parsed} votes`
+                        }
+                    }
+                },
+                scales: type === 'bar' ? {
+                    x: { grid: { display: false } },
+                    y: { beginAtZero: true, ticks: { precision: 0 } }
+                } : {}
+            }
+        });
+    }
+
+    document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
+    document.querySelectorAll('[data-bs-toggle="popover"]').forEach(el => new bootstrap.Popover(el));
+</script>
+</body>
+
+</html>
